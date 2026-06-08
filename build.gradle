@@ -1,0 +1,90 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = "forge"
+            url = "https://maven.minecraftforge.net/"
+        }
+    }
+    dependencies {
+        classpath ('com.anatawa12.forge:ForgeGradle:1.2-1.1.+') {
+            changing = true
+        }
+    }
+}
+
+apply plugin: 'forge'
+
+sourceCompatibility = JavaVersion.VERSION_1_7
+targetCompatibility = JavaVersion.VERSION_1_7
+
+version = project.version
+group = project.group
+
+jar {
+    archiveBaseName = mod_id
+}
+
+minecraft {
+    version = project.minecraft_version + "-" + project.forge_version
+    runDir = "run"
+}
+
+sourceSets {
+    stubsCompile {
+        java {
+            srcDirs = ['compileStubs']
+        }
+    }
+}
+
+afterEvaluate {
+    compileJava.classpath += files('iChunUtil-4.2.3.jar')
+    sourceSets.stubsCompile.compileClasspath += compileJava.classpath
+    compileJava.classpath += sourceSets.stubsCompile.output
+
+    task syncRunMods(type: Copy) {
+        dependsOn devJar
+        into 'libs'
+        from('iChunUtil-4.2.3-deobf.jar') {
+            rename { 'iChunUtil-4.2.3.jar' }
+        }
+    }
+
+    tasks.runClient.dependsOn syncRunMods
+}
+
+compileJava.dependsOn compileStubsCompileJava
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mcversion", project.minecraft.version
+
+    filesMatching('mcmod.info') {
+        expand(
+            'version': project.version,
+            'mcversion': project.minecraft.version
+        )
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"
+}
+
+task sourcesJar(type: Jar, dependsOn: classes) {
+    archiveBaseName = mod_id
+    classifier = "sources"
+    from sourceSets.main.allSource
+}
+
+task devJar(type: Jar) {
+    archiveBaseName = mod_id
+    classifier = "dev"
+    from sourceSets.main.output
+}
+
+artifacts {
+    archives sourcesJar
+    archives devJar
+}
