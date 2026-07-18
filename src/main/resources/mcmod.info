@@ -2,13 +2,14 @@
 {
   "modid" : "Hats",
   "name" : "Hats",
-  "version" : "4.0.2",
-  "url" : "http://ichun.us/mods/hats/",
-  "credits" : "",
-  "authors": [
+  "version" : "${version}",
+  "url" : "https://github.com/astryxion/Hats-by-iChun",
+  "credits" : "iChun",
+  "authorList": [
+    "Astryxion",
     "iChun"
   ],
-  "description": "Adds a bunch of hats, as wells as the ability to add more, into Minecraft",
+  "description": "Hats (Reforged) fixes bugs with the original Hats mod while keeping all original features. Adds a bunch of hats, as wells as the ability to add more, into Minecraft",
   "logoFile" : "hatslogo.png",
   "updateUrl" : "",
   "parent" : "",

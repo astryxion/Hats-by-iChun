@@ -34,12 +34,12 @@ import org.apache.logging.log4j.Logger;
 @Mod(
    modid = "Hats",
    name = "Hats",
-   version = "4.0.2",
+   version = "4.0.3",
    dependencies = "required-after:iChunUtil@[4.0.0,)",
    acceptableRemoteVersions = "[4.0.0,4.1.0)"
 )
 public class Hats implements IConfigUser {
-   public static final String version = "4.0.2";
+   public static final String version = "4.0.3";
    private static Logger logger = LogManager.getLogger("Hats");
    public static EnumMap<Side, FMLEmbeddedChannel> channels;
    public static Config config;
@@ -119,7 +119,7 @@ public class Hats implements IConfigUser {
       config.createIntBoolProperty("hatWither", "hats.config.prop.hatWither.name", "hats.config.prop.hatWither.comment", true, false, true);
       config.createIntBoolProperty("hatWolf", "hats.config.prop.hatWolf.name", "hats.config.prop.hatWolf.comment", true, false, true);
       config.createIntBoolProperty("hatZombie", "hats.config.prop.hatZombie.name", "hats.config.prop.hatZombie.comment", true, false, true);
-      ModVersionChecker.register_iChunMod(new ModVersionInfo("Hats", "1.7.10", "4.0.2", false));
+      ModVersionChecker.register_iChunMod(new ModVersionInfo("Hats", "1.7.10", "4.0.3", false));
    }
 
    @EventHandler

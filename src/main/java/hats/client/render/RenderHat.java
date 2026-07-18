@@ -31,6 +31,14 @@ public class RenderHat extends Render {
       this.shadowSize = 0.0F;
    }
 
+   private static float sanitizeScale(float scale) {
+      if (Float.isNaN(scale) || Float.isInfinite(scale) || scale <= 1.0E-4F || scale > 100.0F) {
+         return 1.0F;
+      }
+
+      return scale;
+   }
+
    public void renderHat(EntityHat hat, double par2, double par4, double par6, float par8, float par9) {
       if (hat.info != null && !hat.info.hatName.equalsIgnoreCase("") && !hat.renderingParent.isPlayerSleeping() && hat.renderingParent.isEntityAlive() && !hat.renderingParent.isChild() && (Hats.config.getSessionInt("renderHats") == 1 || Hats.config.getSessionInt("renderHats") == 13131) && hat.render) {
          boolean firstPerson = hat.parent == Minecraft.getMinecraft().renderViewEntity && Minecraft.getMinecraft().gameSettings.thirdPersonView == 0 && (!(Minecraft.getMinecraft().currentScreen instanceof GuiInventory) && !(Minecraft.getMinecraft().currentScreen instanceof GuiContainerCreative) && !(Minecraft.getMinecraft().currentScreen instanceof GuiHatSelection) || RenderManager.instance.playerViewY != 180.0F);
@@ -71,9 +79,9 @@ public class RenderHat extends Render {
             ObfHelper.invokePreRenderCallback(rend, rend.getClass(), hat.renderingParent, par9);
             GL11.glGetFloat(2982, buffer1);
             GL11.glPopMatrix();
-            float prevScaleX = buffer1.get(0) / buffer.get(0);
-            float prevScaleY = buffer1.get(5) / buffer.get(5);
-            float prevScaleZ = buffer1.get(8) / buffer.get(8);
+            float prevScaleX = sanitizeScale(buffer1.get(0) / buffer.get(0));
+            float prevScaleY = sanitizeScale(buffer1.get(5) / buffer.get(5));
+            float prevScaleZ = sanitizeScale(buffer1.get(8) / buffer.get(8));
             int passesNeeded = helper.passesNeeded();
             if (Hats.hasMorphMod && hat.parent instanceof EntityPlayer && Hats.config.getSessionInt("renderHats") != 13131) {
                EntityPlayer player = (EntityPlayer)hat.parent;
@@ -91,12 +99,12 @@ public class RenderHat extends Render {
                         ObfHelper.invokePreRenderCallback(rend1, rend1.getClass(), prevMorph, par9);
                         GL11.glGetFloat(2982, bufferr1);
                         GL11.glPopMatrix();
-                        float prevScaleeX = bufferr1.get(0) / bufferr.get(0);
-                        float prevScaleeY = bufferr1.get(5) / bufferr.get(5);
-                        float prevScaleeZ = bufferr1.get(8) / bufferr.get(8);
-                        prevScaleX = prevScaleeX + (prevScaleX - prevScaleeX) * prog;
-                        prevScaleY = prevScaleeY + (prevScaleY - prevScaleeY) * prog;
-                        prevScaleZ = prevScaleeZ + (prevScaleZ - prevScaleeZ) * prog;
+                        float prevScaleeX = sanitizeScale(bufferr1.get(0) / bufferr.get(0));
+                        float prevScaleeY = sanitizeScale(bufferr1.get(5) / bufferr.get(5));
+                        float prevScaleeZ = sanitizeScale(bufferr1.get(8) / bufferr.get(8));
+                        prevScaleX = sanitizeScale(prevScaleeX + (prevScaleX - prevScaleeX) * prog);
+                        prevScaleY = sanitizeScale(prevScaleeY + (prevScaleY - prevScaleeY) * prog);
+                        prevScaleZ = sanitizeScale(prevScaleeZ + (prevScaleZ - prevScaleeZ) * prog);
                         if (passesNeeded < helper1.passesNeeded()) {
                            passesNeeded = helper1.passesNeeded();
                         }
@@ -224,11 +232,11 @@ public class RenderHat extends Render {
             GL11.glPopMatrix();
          }
       }
-
    }
 
    public void doRender(Entity par1Entity, double par2, double par4, double par6, float par8, float par9) {
-      this.renderHat((EntityHat)par1Entity, par2, par4, par6, par8, par9);
+      EntityHat hat = (EntityHat)par1Entity;
+      this.renderHat(hat, par2, par4, par6, par8, par9);
    }
 
    protected ResourceLocation getEntityTexture(Entity entity) {

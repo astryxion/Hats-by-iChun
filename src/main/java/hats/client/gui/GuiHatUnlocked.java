@@ -2,8 +2,12 @@ package hats.client.gui;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import hats.client.core.ClientProxy;
 import hats.client.core.HatInfoClient;
+import hats.client.render.HatPreviewHelper;
+import hats.client.render.HatPreviewHelper.PreviewTransform;
 import hats.client.render.HatRendererHelper;
+import ichun.common.core.techne.model.ModelTechne2;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -24,6 +28,8 @@ public class GuiHatUnlocked extends Gui {
    private long unlockedTime;
    public ArrayList<String> hatList = new ArrayList();
    private HatInfoClient info = null;
+   private ModelTechne2 previewModel;
+   private PreviewTransform previewTransform;
 
    public GuiHatUnlocked(Minecraft par1Minecraft) {
       this.theGame = par1Minecraft;
@@ -48,6 +54,8 @@ public class GuiHatUnlocked extends Gui {
          this.unlockedTime = Minecraft.getSystemTime();
          this.hatList.remove(0);
          this.info = new HatInfoClient(this.hatNameText.toLowerCase(), 255, 255, 255, 255);
+         this.previewModel = null;
+         this.previewTransform = null;
       }
 
    }
@@ -115,7 +123,29 @@ public class GuiHatUnlocked extends Gui {
             GL11.glRotatef(10.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(-22.5F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef((float)(Minecraft.getSystemTime() - this.unlockedTime) / 6.0F, 0.0F, 1.0F, 0.0F);
-            HatRendererHelper.renderHat(this.info, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, true, true, 1.0F);
+            ModelTechne2 model = (ModelTechne2)ClientProxy.models.get(this.info.hatName);
+            if (model != null) {
+               if (model != this.previewModel || this.previewTransform == null) {
+                  this.previewModel = model;
+                  this.previewTransform = HatPreviewHelper.getPreviewTransform(model);
+               }
+
+               GL11.glScalef(this.previewTransform.scale, this.previewTransform.scale, this.previewTransform.scale);
+               GL11.glTranslatef(this.previewTransform.offsetX, this.previewTransform.offsetY, this.previewTransform.offsetZ);
+               int scaleFactor = (new ScaledResolution(this.theGame, this.theGame.displayWidth, this.theGame.displayHeight)).getScaleFactor();
+               int clipLeft = Math.max(0, (i + 2) * scaleFactor);
+               int clipBottom = Math.max(0, this.theGame.displayHeight - (j + 30) * scaleFactor);
+               int clipRight = Math.min(this.theGame.displayWidth, (i + 30) * scaleFactor);
+               int clipTop = Math.min(this.theGame.displayHeight, this.theGame.displayHeight - (j + 2) * scaleFactor);
+               if (clipRight > clipLeft && clipTop > clipBottom) {
+                  GL11.glPushAttrib(524288);
+                  GL11.glEnable(3089);
+                  GL11.glScissor(clipLeft, clipBottom, clipRight - clipLeft, clipTop - clipBottom);
+                  HatRendererHelper.renderHat(this.info, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, true, true, 1.0F);
+                  GL11.glPopAttrib();
+               }
+            }
+
             GL11.glDepthMask(true);
             GL11.glEnable(2929);
             GL11.glDisable(2896);
